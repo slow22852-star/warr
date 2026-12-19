@@ -54,6 +54,11 @@ jobs:
       - name: Import project
         run: godot --headless --editor --path . --quit
 
+      - name: Verify Android export template
+        run: |
+          test -f ~/.local/share/godot/export_templates/4.4.1.stable/android_debug.apk
+          test -f ~/.local/share/godot/export_templates/4.4.1.stable/android_release.apk
+
       - name: Export APK
         run: |
           mkdir -p build
