@@ -33,7 +33,19 @@ jobs:
       - name: Install Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: platform-tools platforms;android-35 build-tools;35.0.0
+          packages: platform-tools platforms;android-34 build-tools;34.0.0 cmdline-tools;latest cmake;3.10.2.4988404 ndk;23.2.8568313
+
+      - name: Create temporary Android debug keystore
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP"
+          keytool -genkeypair -v \
+            -keystore "$RUNNER_TEMP/real-war-debug.keystore" \
+            -storepass android \
+            -alias androiddebugkey \
+            -keypass android \
+            -dname "CN=Android Debug,O=Android,C=US" \
+            -keyalg RSA -keysize 2048 -validity 10000
 
       - name: Setup Godot
         uses: chickensoft-games/setup-godot@v2
@@ -60,6 +72,10 @@ jobs:
           test -f ~/.local/share/godot/export_templates/4.4.1.stable/android_release.apk
 
       - name: Export APK
+        env:
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ runner.temp }}/real-war-debug.keystore
+          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
+          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: |
           mkdir -p build
           godot --headless --path . --export-debug "Android" build/REAL-WAR-debug.apk
